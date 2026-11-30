@@ -1,1 +1,1 @@
-[REMINDER: correct English mistakes at the end of the response per the shared English Correction Rules. Apply only to replies to the user, not subagent reports or generated artifacts.]
+Reminder to follow the shared English Correction Rules at the end of each reply to the user. Apply the rules only to user-facing replies, excluding subagent reports and generated artifacts.

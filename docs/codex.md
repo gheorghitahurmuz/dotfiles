@@ -40,8 +40,6 @@ A `UserPromptSubmit` hook reinforces the rules on each prompt. Merge this into
 }
 ```
 
-The command prints the shared reminder from
-`~/.config/agents/english-reminder.txt`; it does not duplicate the rules.
 Enable hooks by merging this into `config.toml`:
 
 ```toml
@@ -49,9 +47,21 @@ Enable hooks by merging this into `config.toml`:
 hooks = true
 ```
 
-Validate with `jq empty ~/.config/codex/hooks.json`, then restart Codex. Review
-and trust the new hook if Codex prompts for it. The reminder improves
-consistency but cannot guarantee that the model follows the rules.
+Check the configuration with `jq empty ~/.config/codex/hooks.json`, then
+restart Codex. Review and trust the new hook if Codex prompts for it.
+
+If Codex reports `hook returned invalid user prompt submit JSON output`, run
+the hook command directly to check what it prints:
+
+```sh
+cat "${XDG_CONFIG_HOME:-$HOME/.config}/agents/english-reminder.txt"
+```
+
+The shared reminder starts with `Reminder`. Codex tries to parse output that
+starts with `[` or `{` as JSON, so a label like `[REMINDER: ...]` triggers this
+error even when `hooks.json` passes validation. If you see that label, edit the
+[shared reminder](../packages/agents/.config/agents/english-reminder.txt) to
+remove the brackets. The edit takes effect on the next prompt.
 
 See [shared agent configuration](agents.md) for the Stow links and Pi/OpenCode
 adapters. Restore other custom hooks and skills separately, reviewing
