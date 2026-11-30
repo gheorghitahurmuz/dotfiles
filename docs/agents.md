@@ -18,30 +18,11 @@ For Claude Code, replace the existing English reminder command under
 }
 ```
 
-For Codex, add the same command hook under `hooks.UserPromptSubmit` in
-`~/.config/codex/hooks.json`, using the enclosing structure below. Merge with
-existing hooks; preserve other events and commands.
+Check Claude Code's settings with `jq empty ~/.config/claude/settings.json`
+after editing, then restart Claude Code.
 
-```json
-{
-  "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "cat \"${XDG_CONFIG_HOME:-$HOME/.config}/agents/english-reminder.txt\""
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-Codex also needs `hooks = true` under `[features]` in `config.toml`.
-Validate both JSON files with `jq empty` after editing. Restart the harnesses;
-Codex may require trusting the new hook through its hook review flow.
+See the [Codex notes](codex.md) for the `UserPromptSubmit` setup and how to
+troubleshoot hook output.
 
 Pi's extension injects the reminder before each user-started run. OpenCode's
 1.x plugin adds it before session model requests, including tool continuations.
