@@ -9,6 +9,8 @@ zig = "0.15.2"
 "npm:portless"="latest"
 "npm:opencode-ai"="latest"
 "npm:@earendil-works/pi-coding-agent"="latest"
+"npm:@angular/language-server" = "latest"
+"github:ewhauser/shuck" = "0.2.12"
 
 [settings]
 not_found_auto_install = true
