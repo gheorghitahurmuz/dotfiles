@@ -168,6 +168,7 @@ if vim.g.NvimTreeSetup ~= 1 then
       vim.keymap.set({ "n", "x" }, "<Del>", tree.fs.trash, { buffer = buf, desc = "Move to Trash" })
     end,
     update_focused_file = { enable = true },
+    filters = { git_ignored = false },
     view = { width = 24 },
     renderer = {
       root_folder_label = ":t",
