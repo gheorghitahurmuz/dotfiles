@@ -9,11 +9,16 @@ Read [docs/architecture.md](docs/architecture.md) and the relevant tool notes in
   handles operations and checks; `install.sh` coordinates them; `docs/` holds notes.
 - Edit managed files in the repository. Packages use literal dot paths; `.stowrc`
   sets the package directory and home target, with directory folding disabled.
+- Derive Neovim UI colors from the active colorscheme's palette or highlight
+  groups.
 - Keep changes focused, workflows explicit in `main`, and functions small. Prefer
   local variables and explicit inputs. Add abstractions or automation for a concrete need.
-- Declare shared software in the Brewfile; keep private and machine-specific
-  additions unversioned. Keep upgrades separate: `--no-upgrade` still allows
-  required dependency updates and does not pin versions.
+- Always manage applications through Homebrew. Declare shared software in the
+  Brewfile and keep private and machine-specific additions unversioned. Keep
+  upgrades separate. `--no-upgrade` still allows required dependency updates
+  and does not pin versions.
+- Set `HOMEBREW_NO_AUTOREMOVE=1` for targeted uninstalls so Homebrew keeps
+  other installed formulae.
 - Private overrides may intentionally live as ignored files inside their Stow
   package so home paths stay linked. Preserve that layout unless migration is
   explicitly requested.
@@ -46,6 +51,8 @@ Read [docs/architecture.md](docs/architecture.md) and the relevant tool notes in
   may be a symlink. Migration must handle partial and interrupted layouts.
 - Check conflicts before moving data. Preserve tracked and conflicting files;
   replace only links verified to reference the exact source being moved.
+- Edits to linked files take effect immediately, but new package files need
+  restowing. Test in isolated XDG directories first, then report pending links.
 - Avoid `path` as a Zsh variable: it changes `PATH`.
 - `BASH_SOURCE` is empty under `bash -c` and pipes, as in the README installer
   command. Guard it with `set -u` and exercise that entry point too.
