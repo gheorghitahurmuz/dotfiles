@@ -17,7 +17,7 @@ setopt SHARE_HISTORY
 
 alias reload_zsh='exec zsh'
 
-export HOMEBREW_BUNDLE_FILE="${HOME}/.config/Brewfile"
+export HOMEBREW_BUNDLE_FILE="$XDG_CONFIG_HOME/Brewfile"
 
 if [[ -x /opt/homebrew/bin/brew ]]; then
     eval "$(/opt/homebrew/bin/brew shellenv)"
