@@ -41,6 +41,9 @@ Read [docs/architecture.md](docs/architecture.md) and the relevant tool notes in
 
 ## Shell and migration safety
 
+- Write conditions with `[[ ]]` in Bash and Zsh. Use `(( ))` only for arithmetic,
+  such as C-style `for` loops. In Zsh, test for a command with
+  `[[ -n "$commands[name]" ]]`.
 - Support macOS's bundled Bash. With `set -u`, guard empty-array expansions and
   exercise empty collections using `/bin/bash`.
 - Explicitly propagate required failures inside command substitutions; `set -e`

@@ -28,23 +28,23 @@ fi
 autoload -Uz compinit
 compinit -d "$ZSH_COMPDUMP"
 
-if (( $+commands[eza] )); then
+if [[ -n "$commands[eza]" ]]; then
     alias ls="eza --grid --color auto --icons --sort=type"
     alias ll="eza --long --color always --icons --sort=type"
     alias la="eza --grid --all --color auto --icons --sort=type"
     alias lla="eza --long --all --color auto --icons --sort=type"
 fi
 
-if (( $+commands[bat] )); then
+if [[ -n "$commands[bat]" ]]; then
     alias cat=bat
 fi
 
-if (( $+commands[nvim] )); then
+if [[ -n "$commands[nvim]" ]]; then
     export MANPAGER="nvim +Man!"
     alias vim=nvim
 fi
 
-if (( $+commands[mise] )); then
+if [[ -n "$commands[mise]" ]]; then
     if [[ "$TERM_PROGRAM" == "vscode" ]]; then
         eval "$(mise activate zsh --shims)"
     else
@@ -52,18 +52,18 @@ if (( $+commands[mise] )); then
     fi
 fi
 
-if (( $+commands[zoxide] )); then
+if [[ -n "$commands[zoxide]" ]]; then
     export _ZO_DATA_DIR="$HOME/.local/share"
     export _ZO_ECHO=1
     alias cd=z
     eval "$(zoxide init zsh)"
 fi
 
-if (( $+commands[starship] )); then
+if [[ -n "$commands[starship]" ]]; then
     eval "$(starship init zsh)"
 fi
 
-if (( $+commands[atuin] )); then
+if [[ -n "$commands[atuin]" ]]; then
     eval "$(atuin init zsh)"
 fi
 
