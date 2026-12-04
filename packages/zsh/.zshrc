@@ -73,15 +73,15 @@ if [[ -r "$zshrc_local" ]]; then
 fi
 unset zshrc_local
 
-if [[ -n "$HOMEBREW_PREFIX" ]]; then
-    if [[ -r "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
-        source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
-        bindkey '^F' autosuggest-accept
-    fi
+autosuggestions="$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+if [[ -r "$autosuggestions" ]]; then
+    source "$autosuggestions"
+    bindkey '^F' autosuggest-accept
 fi
+unset autosuggestions
 
-if [[ -n "$HOMEBREW_PREFIX" ]]; then
-    if [[ -r "$HOMEBREW_PREFIX/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh" ]]; then
-        source "$HOMEBREW_PREFIX/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
-    fi
+syntax_highlighting="$HOMEBREW_PREFIX/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
+if [[ -r "$syntax_highlighting" ]]; then
+    source "$syntax_highlighting"
 fi
+unset syntax_highlighting
