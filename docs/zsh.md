@@ -12,7 +12,7 @@
 Login and interactive modes are independent. On macOS, `/etc/zprofile` may
 reorder `PATH` before `.zshrc` runs. Scripts cannot rely on `.zshrc` being loaded.
 
-Keep machine-specific additions in `~/.zshrc.local`.
+Keep machine-specific additions in `${ZDOTDIR:-$HOME}/.zshrc.local`.
 
 History and the completion dump live under `XDG_STATE_HOME`
 and `XDG_CACHE_HOME`, not `$HOME`. Tools that ignore XDG still write

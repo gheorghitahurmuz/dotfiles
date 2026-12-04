@@ -67,9 +67,11 @@ if (( $+commands[atuin] )); then
     eval "$(atuin init zsh)"
 fi
 
-if [[ -f "$HOME/.zshrc.local" && -r "$HOME/.zshrc.local" ]]; then
-    source "$HOME/.zshrc.local"
+zshrc_local="${ZDOTDIR:-$HOME}/.zshrc.local"
+if [[ -r "$zshrc_local" ]]; then
+    source "$zshrc_local"
 fi
+unset zshrc_local
 
 if [[ -n "$HOMEBREW_PREFIX" ]]; then
     if [[ -r "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
