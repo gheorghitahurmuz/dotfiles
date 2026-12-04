@@ -16,7 +16,6 @@ setopt INTERACTIVE_COMMENTS
 setopt SHARE_HISTORY
 
 alias reload_zsh='exec zsh'
-alias git_root='cd "$(git rev-parse --show-toplevel)"'
 
 export HOMEBREW_BUNDLE_FILE="${HOME}/.config/Brewfile"
 

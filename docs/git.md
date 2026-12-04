@@ -30,6 +30,8 @@ git config --show-origin --get user.email
 
 An existing `~/.gitconfig` can override these settings. Review it manually.
 
+Run `git root` to print the repository root or `cd "$(git root)"` to go there.
+
 ## Review changes
 
 Use `git difftool -- path/to/file` for unstaged changes or
