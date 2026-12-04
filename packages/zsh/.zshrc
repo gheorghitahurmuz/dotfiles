@@ -81,6 +81,7 @@ if [[ -n "$HOMEBREW_PREFIX" ]]; then
 fi
 
 if [[ -n "$HOMEBREW_PREFIX" ]]; then
-    [[ -r "$HOMEBREW_PREFIX/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh" ]] &&
+    if [[ -r "$HOMEBREW_PREFIX/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh" ]]; then
         source "$HOMEBREW_PREFIX/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
+    fi
 fi

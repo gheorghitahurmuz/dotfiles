@@ -44,6 +44,8 @@ Read [docs/architecture.md](docs/architecture.md) and the relevant tool notes in
 - Write conditions with `[[ ]]` in Bash and Zsh. Use `(( ))` only for arithmetic,
   such as C-style `for` loops. In Zsh, test for a command with
   `[[ -n "$commands[name]" ]]`.
+- Write branches as `if` blocks, not `[[ ]] && command` or `[[ ]] || command`.
+  Keep `|| return 1` and `|| true` only for handling command failures.
 - Support macOS's bundled Bash. With `set -u`, guard empty-array expansions and
   exercise empty collections using `/bin/bash`.
 - Explicitly propagate required failures inside command substitutions; `set -e`
