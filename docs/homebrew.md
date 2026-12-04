@@ -23,8 +23,10 @@ brew bundle cleanup --force
 ```
 
 The last command removes packages without confirmation. Zsh sets
-`HOMEBREW_BUNDLE_FILE=~/.config/Brewfile`; that shared Brewfile loads the local
-file when present. In other shells, pass `--file="$HOME/.config/Brewfile"` explicitly.
+`HOMEBREW_BUNDLE_FILE=$XDG_CONFIG_HOME/Brewfile`. The shared Brewfile loads
+`Brewfile.local` from the directory of `HOMEBREW_BUNDLE_FILE`, or from its own
+directory when the variable is unset. The installer exports the same default.
+In other shells, pass `--file="$HOME/.config/Brewfile"` explicitly.
 
 Doctor reports missing declared packages with `brew bundle check` but does not
 install or update anything. Missing packages are warnings. Brewfile parsing and

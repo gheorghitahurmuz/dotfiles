@@ -90,7 +90,9 @@ check_stow_conflicts() {
     fi
 
     for package in "$repo_dir"/packages/*/; do
-        [[ -d "$package" ]] || continue
+        if [[ ! -d "$package" ]]; then
+            continue
+        fi
         package="${package%/}"
         packages+=("${package##*/}")
     done

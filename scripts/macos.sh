@@ -18,7 +18,9 @@ mark_restart() {
     local app
     # Guard empty arrays for macOS Bash 3.2 with set -u.
     for app in ${restart_apps[@]+"${restart_apps[@]}"}; do
-        [[ "$app" != "$1" ]] || return 0
+        if [[ "$app" == "$1" ]]; then
+            return 0
+        fi
     done
     restart_apps+=("$1")
 }
@@ -330,13 +332,17 @@ dock_paths_match() {
     snapshot="$(mktemp)"
     if defaults export com.apple.dock - >"$snapshot"; then
         count="$(plutil -extract persistent-apps raw -o - "$snapshot" 2>/dev/null || echo missing)"
-        [[ "$count" == "${#expected_paths[@]}" ]] || same=0
+        if [[ "$count" != "${#expected_paths[@]}" ]]; then
+            same=0
+        fi
         for ((index = 0; index < ${#expected_paths[@]}; index++)); do
             current="$(/usr/libexec/PlistBuddy -c "Print :persistent-apps:$index:tile-data:file-data:_CFURLString" "$snapshot" 2>/dev/null || true)"
             current="${current#file://}"
             current="${current//%20/ }"
             current="${current%/}"
-            [[ "$current" == "${expected_paths[$index]}" ]] || same=0
+            if [[ "$current" != "${expected_paths[$index]}" ]]; then
+                same=0
+            fi
         done
     else
         same=0

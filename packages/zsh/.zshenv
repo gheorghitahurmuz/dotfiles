@@ -44,7 +44,9 @@ config_dirs=(
 )
 
 for dir in "${config_dirs[@]}"; do
-  [[ -d $dir ]] || mkdir -p "$dir"
+  if [[ ! -d "$dir" ]]; then
+    mkdir -p "$dir"
+  fi
 done
 
 unset config_dirs dir

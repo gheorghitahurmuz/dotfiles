@@ -54,6 +54,9 @@ mas "Bear", id: 1091189122
 mas "Magnet", id: 441258766
 mas "The Unarchiver", id: 425424353
 
-# Optional packages specific to this Mac, like ~/.zshrc.local.
-local_brewfile = File.expand_path("~/.config/Brewfile.local")
+# Optional packages specific to this Mac, like ~/.zshrc.local. Brewfile.local
+# sits beside HOMEBREW_BUNDLE_FILE, or beside this file when that is unset.
+bundle_file = ENV.fetch("HOMEBREW_BUNDLE_FILE", "")
+bundle_file = __FILE__ if bundle_file.empty?
+local_brewfile = File.join(File.dirname(File.expand_path(bundle_file)), "Brewfile.local")
 instance_eval(File.read(local_brewfile), local_brewfile, 1) if File.file?(local_brewfile)

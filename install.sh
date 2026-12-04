@@ -118,7 +118,9 @@ stow_packages() (
     local package
     local packages=()
     for package in packages/*/; do
-        [[ -d "$package" ]] || continue
+        if [[ ! -d "$package" ]]; then
+            continue
+        fi
         package="${package%/}"
         package="${package#packages/}"
         packages+=("$package")
@@ -142,6 +144,8 @@ main() {
     fi
     ensure_stow
     bash "$repo_dir/scripts/doctor.sh"
+    # Match .zshrc: the shared Brewfile loads Brewfile.local beside this path.
+    export HOMEBREW_BUNDLE_FILE="${HOMEBREW_BUNDLE_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/Brewfile}"
     install_homebrew_packages "$repo_dir/packages/homebrew/.config/Brewfile"
     stow_packages "$repo_dir"
     bash "$repo_dir/scripts/macos.sh"
