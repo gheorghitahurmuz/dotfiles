@@ -59,6 +59,9 @@ without it. When it is set, `.zprofile` adds `$DOTFILES_PATH/bin` to `PATH`,
 and `.zshrc` names the directory, so `cd ~dotfiles` works. `dotfiles edit`
 passes the directory to `$EDITOR`.
 
+Keep the override as the ignored `packages/zsh/.zshenv.local`, so `dotfiles
+sync` links it into place like the other Zsh files.
+
 Run `dotfiles --help` to list commands or `dotfiles <command> --help` for
 command options. The CLI selects Zsh from `PATH` and starts it with `-f` to skip
 user startup files.
