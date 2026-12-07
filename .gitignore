@@ -2,5 +2,6 @@
 /nvim.log
 /packages/homebrew/.config/Brewfile.local
 /packages/zsh/.zshrc.local
+/packages/zsh/.zprofile.local
 /packages/git/.config/git/local.gitconfig
 /packages/git/.config/git/identities/

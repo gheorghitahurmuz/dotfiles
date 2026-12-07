@@ -88,7 +88,7 @@ GUEST_CHECK
 copy_checkout() {
     # Copy current files onto the guest disk, excluding private overrides.
     COPYFILE_DISABLE=1 tar -czf - -C "$root" \
-        --exclude='.DS_Store' --exclude='Brewfile.local' \
+        --exclude='.DS_Store' --exclude='Brewfile.local' --exclude='.zprofile.local' \
         --exclude='local.gitconfig' --exclude='identities' \
         install.sh .stowrc packages scripts |
         /usr/bin/ssh "${ssh_options[@]}" "$guest" \
