@@ -11,8 +11,13 @@
 
 Login and interactive modes are independent. On macOS, `/etc/zprofile` may
 reorder `PATH` before `.zshrc` runs. Scripts cannot rely on `.zshrc` being loaded.
+Apps that start programs with the login shell's environment, such as terminal
+servers launching agents, read only `.zshenv` and `.zprofile`, so `PATH` lives
+in `.zprofile`. mise uses shims there; `.zshrc` activates it fully.
 
-Keep machine-specific additions in `${ZDOTDIR:-$HOME}/.zshrc.local`.
+Keep machine-specific additions in `${ZDOTDIR:-$HOME}/.zshrc.local`, or in
+`.zprofile.local` when programs started without an interactive shell need them,
+such as `PATH` entries and tokens.
 
 History and the completion dump live under `XDG_STATE_HOME`
 and `XDG_CACHE_HOME`, not `$HOME`. Tools that ignore XDG still write
