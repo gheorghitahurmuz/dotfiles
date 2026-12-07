@@ -40,12 +40,14 @@ flowchart TD
         E -->|no| F[clone_dotfiles_repo]
         E -->|yes| G
         F --> G[ensure_stow]
-        G --> H[scripts/doctor.sh]
+        G --> H["Doctor preflight (Zsh)"]
         H --> I["brew bundle install --no-upgrade"]
     end
     H -->|"exit 1"| X2(["install stops"])
     subgraph home["Changes the home directory"]
-        I --> J["stow --no-folding --restow packages/*"]
+        I --> S["Stow conflict check (Zsh)"]
+        S --> J["Restow all packages"]
+        S -->|"exit 1"| X4(["install stops before linking"])
     end
     subgraph prefs["System preferences"]
         J --> K[scripts/macos.sh]

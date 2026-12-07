@@ -1,0 +1,173 @@
+#!/usr/bin/env -S zsh -f
+
+setopt PIPE_FAIL
+failures=0
+
+main() {
+    local root=$1 mode=${2:---installed}
+    case "$#:$mode" in
+        2:help|2:-h|2:--help)
+            usage
+            return
+            ;;
+        1:--installed|2:--installed|2:--preflight) ;;
+        *)
+            usage >&2
+            return 2
+            ;;
+    esac
+    source "$root/scripts/stow.zsh" || return 1
+    check_platform
+    check_home
+    check_tools "$mode"
+    check_config_overrides
+    check_brewfile "$root"
+    check_stow_conflicts "$root" "$mode"
+    [[ $mode == --installed ]] && check_mise
+    report_result
+}
+
+usage() {
+    cat <<'HELP'
+Usage: dotfiles doctor [--preflight]
+
+Check the current setup, or check installation prerequisites with --preflight.
+HELP
+}
+
+ok() { printf 'OK   %s\n' "$*"; }
+warn() { printf 'WARN %s\n' "$*"; }
+
+missing_tool() {
+    local mode=$1
+    shift
+    if [[ $mode == --installed ]]; then
+        fail "$@"
+    else
+        warn "$@"
+    fi
+}
+
+fail() {
+    printf 'FAIL %s\n' "$*"
+    failures=$((failures + 1))
+}
+
+check_platform() {
+    if [[ "$(uname -s)" == Darwin ]]; then
+        ok 'macOS detected.'
+    else
+        fail 'The installer supports macOS only.'
+    fi
+}
+
+check_home() {
+    if [[ -d "$HOME" && -w "$HOME" ]]; then
+        ok "Home directory is writable: $HOME"
+    else
+        fail "Home directory is missing or not writable: $HOME"
+    fi
+}
+
+check_tools() {
+    local mode=$1 brew_bin
+
+    # Homebrew may be installed before its shell environment has been loaded.
+    for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+        if (( ! $+commands[brew] )) && [[ -x $brew_bin ]]; then
+            PATH="${brew_bin%/*}:$PATH"
+        fi
+    done
+
+    if (( $+commands[brew] )); then
+        ok 'brew is available.'
+    else
+        missing_tool "$mode" 'brew is missing. Run install.sh to install Homebrew.'
+    fi
+    if (( $+commands[git] )); then
+        ok 'git is available.'
+    else
+        missing_tool "$mode" 'git is missing. Install the Xcode Command Line Tools.'
+    fi
+}
+
+check_config_overrides() {
+    # This repository uses the XDG Git config. A legacy config takes precedence.
+    if [[ -e "$HOME/.gitconfig" || -L "$HOME/.gitconfig" ]]; then
+        warn "Existing $HOME/.gitconfig can override packages/git/.config/git/config. Review and merge your settings manually."
+    fi
+    if [[ -n "${XDG_CONFIG_HOME:-}" && "$XDG_CONFIG_HOME" != "$HOME/.config" ]]; then
+        warn "XDG_CONFIG_HOME=$XDG_CONFIG_HOME; dotfiles are linked under $HOME/.config."
+    fi
+}
+
+check_brewfile() {
+    local brewfile="$1/packages/homebrew/.config/Brewfile"
+    local output
+
+    if (( ! $+commands[brew] )); then
+        warn 'Homebrew is missing; Brewfile check skipped.'
+        return 0
+    fi
+
+    # Report missing dependencies only; never install or update.
+    if output="$(HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --verbose --no-upgrade --file="$brewfile" 2>&1)"; then
+        ok 'Brewfile dependencies are installed.'
+    elif grep -q '^→ ' <<<"$output"; then
+        warn 'Brewfile dependencies are missing. Run brew bundle install --no-upgrade:'
+        printf '%s\n' "$output" | sed -n 's/^→ /     /p'
+    else
+        fail 'Brewfile check failed unexpectedly:'
+        printf '%s\n' "$output" | sed 's/^/     /'
+    fi
+}
+
+check_stow_conflicts() {
+    local root=$1 mode=$2 output
+    if output=$(dotfiles_stow "$root" --restow --simulate --verbose 2>&1); then
+        ok 'All Stow packages can be applied without conflicts.'
+    else
+        fail 'Stow preflight failed. Resolve the reported issues and run Doctor again.'
+        print -r -- "$output"
+        return
+    fi
+
+    if [[ $mode == --installed ]]; then
+        if ! output=$(dotfiles_stow "$root" --stow --simulate --verbose 2>&1); then
+            fail 'Could not verify the active links.'
+            print -r -- "$output"
+        elif grep -Eq '^(LINK|UNLINK|MKDIR|RMDIR):' <<< "$output"; then
+            fail 'Some dotfiles links need attention. Run dotfiles sync.'
+            print -r -- "$output"
+        else
+            ok 'Stow links are in place.'
+        fi
+    fi
+}
+
+check_mise() {
+    local output
+    if ! (( $+commands[mise] )); then
+        fail 'mise is missing. Run brew bundle install --no-upgrade.'
+    elif output=$(builtin cd -- "$HOME" && command mise doctor 2>&1); then
+        ok 'mise doctor passed.'
+    else
+        fail 'mise doctor reported problems:'
+        print -r -- "$output"
+    fi
+}
+
+report_result() {
+    printf '\n'
+    if [[ "$failures" -gt 0 ]]; then
+        printf 'Doctor found %s blocking issue(s).\n' "$failures"
+        return 1
+    fi
+    printf 'Doctor passed. Review any warnings above.\n'
+}
+
+if [[ -z ${DOTFILES_PATH:-} ]]; then
+    print -u2 -r -- 'dotfiles doctor: DOTFILES_PATH is not set.'
+    exit 1
+fi
+main "${DOTFILES_PATH:A}" "$@"

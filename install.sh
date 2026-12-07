@@ -77,7 +77,9 @@ validate_repo() {
     for file in \
         .stowrc \
         packages/homebrew/.config/Brewfile \
-        scripts/doctor.sh \
+        bin/dotfiles-doctor \
+        bin/dotfiles-sync \
+        scripts/stow.zsh \
         scripts/macos.sh; do
         if [[ ! -f "$root/$file" ]]; then
             echo "Invalid dotfiles repository: missing $root/$file." >&2
@@ -108,30 +110,6 @@ ensure_stow() {
     brew install stow
 }
 
-stow_packages() (
-    local repo_dir="$1"
-
-    echo "Linking dotfiles..."
-
-    cd "$repo_dir"
-
-    local package
-    local packages=()
-    for package in packages/*/; do
-        if [[ ! -d "$package" ]]; then
-            continue
-        fi
-        package="${package%/}"
-        package="${package#packages/}"
-        packages+=("$package")
-    done
-    if [[ ${#packages[@]} -eq 0 ]]; then
-        echo "No Stow packages found in $repo_dir/packages." >&2
-        return 1
-    fi
-    stow --no-folding --restow --dir="$repo_dir/packages" --target="$HOME" "${packages[@]}"
-)
-
 main() {
     local repo_dir
 
@@ -143,11 +121,11 @@ main() {
         repo_dir="$(clone_dotfiles_repo)"
     fi
     ensure_stow
-    bash "$repo_dir/scripts/doctor.sh"
     # Match .zshrc: the shared Brewfile loads Brewfile.local beside this path.
     export HOMEBREW_BUNDLE_FILE="${HOMEBREW_BUNDLE_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/Brewfile}"
+    DOTFILES_PATH="$repo_dir" "$repo_dir/bin/dotfiles-doctor" --preflight
     install_homebrew_packages "$repo_dir/packages/homebrew/.config/Brewfile"
-    stow_packages "$repo_dir"
+    DOTFILES_PATH="$repo_dir" "$repo_dir/bin/dotfiles-sync"
     bash "$repo_dir/scripts/macos.sh"
 }
 

@@ -1,5 +1,23 @@
 # Homebrew
 
+Declare and install a package from the main worktree:
+
+```sh
+dotfiles brew install --cask firefox
+dotfiles brew install --local --trust --trust-dependency openai/tools/softnet openai/tools/tart
+dotfiles brew install --args HEAD neovim
+```
+
+By default, the declaration goes into the shared Brewfile. `--local` selects
+the private Brewfile and preserves an existing Stow link. The CLI first checks
+that the formula or cask exists, without tapping or installing anything, so a
+misspelled name is never saved. Tap a third-party tap before installing its
+packages. It then saves the declaration and runs `brew bundle install
+--no-upgrade` against the combined configuration. If installation fails, rerun
+the command to retry. The CLI only adds lines: to change the options of a
+declared package or the trust of an existing `tap` line, edit the Brewfile.
+Run `dotfiles brew install --help` for install options.
+
 Keep machine-specific packages in `~/.config/Brewfile.local`:
 
 ```sh

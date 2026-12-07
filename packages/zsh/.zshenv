@@ -50,3 +50,9 @@ for dir in "${config_dirs[@]}"; do
 done
 
 unset config_dirs dir
+
+zshenv_local="${ZDOTDIR:-$HOME}/.zshenv.local"
+if [[ -r "$zshenv_local" ]]; then
+  source "$zshenv_local"
+fi
+unset zshenv_local

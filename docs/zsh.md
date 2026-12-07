@@ -51,6 +51,18 @@ flowchart TD
 The diagram shows personal startup files. Matching system files run before
 their user counterparts. Personal files use `$ZDOTDIR`, or `$HOME` when unset.
 
+## Dotfiles commands
+
+Set `DOTFILES_PATH` to the repository in `${ZDOTDIR:-$HOME}/.zshenv.local`,
+which `.zshenv` sources; it is not derived, and `dotfiles` commands fail
+without it. When it is set, `.zshrc` adds `$DOTFILES_PATH/bin` to `PATH` and
+names the directory, so `cd ~dotfiles` works. `dotfiles edit` passes the
+directory to `$EDITOR`.
+
+Run `dotfiles --help` to list commands or `dotfiles <command> --help` for
+command options. The CLI selects Zsh from `PATH` and starts it with `-f` to skip
+user startup files.
+
 ## Reload and diagnose
 
 ```sh

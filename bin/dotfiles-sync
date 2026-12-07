@@ -1,0 +1,48 @@
+#!/usr/bin/env -S zsh -f
+
+main() {
+    local root=$1
+    shift
+    case "$#:${1:-}" in
+        1:help|1:-h|1:--help)
+            usage
+            ;;
+        0:)
+            sync_links "$root"
+            ;;
+        *)
+            usage >&2
+            return 2
+            ;;
+    esac
+}
+
+usage() {
+    cat <<'HELP'
+Usage: dotfiles sync
+
+Check all Stow packages for conflicts, then relink them into your home directory.
+HELP
+}
+
+sync_links() {
+    local root=$1 output
+    source "$root/scripts/stow.zsh" || return 1
+    if ! output=$(dotfiles_stow "$root" --restow --simulate --verbose 2>&1); then
+        print -u2 -r -- "$output"
+        error 'Stow preflight failed. Resolve the reported issues before retrying.'
+        return 1
+    fi
+    dotfiles_stow "$root" --restow || return 1
+    print 'Dotfiles are linked.'
+}
+
+error() {
+    print -u2 -r -- "dotfiles sync: $*"
+}
+
+if [[ -z ${DOTFILES_PATH:-} ]]; then
+    error 'DOTFILES_PATH is not set.'
+    exit 1
+fi
+main "${DOTFILES_PATH:A}" "$@"

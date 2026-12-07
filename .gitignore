@@ -1,6 +1,7 @@
 .DS_Store
 /nvim.log
 /packages/homebrew/.config/Brewfile.local
+/packages/zsh/.zshenv.local
 /packages/zsh/.zshrc.local
 /packages/zsh/.zprofile.local
 /packages/git/.config/git/local.gitconfig
