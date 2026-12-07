@@ -6,14 +6,18 @@ Run from the repository root. Link one package:
 stow --restow zsh
 ```
 
-Check installation readiness without changing files:
+Check and relink all packages in the main worktree:
 
 ```sh
-bash scripts/doctor.sh
+dotfiles sync
 ```
 
-Doctor needs Stow installed and checks all packages together. Blocking issues
-return exit code 1; warnings do not block installation.
+`dotfiles doctor` checks the current links, Stow conflicts, Homebrew
+dependencies, and mise. For installation readiness before linking, use
+`dotfiles doctor --preflight`. Blocking issues return exit code 1.
+
+The installer and CLI use the repository's Stow rules. Their conflict checks
+and relinking ignore personal Stow defaults in the home directory.
 
 Back up and reconcile conflicting files before linking. `stow --adopt` moves
 existing files into the repository and can replace its configuration.

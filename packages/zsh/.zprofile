@@ -8,6 +8,10 @@ fi
 
 path=("$HOME/.local/bin" $path)
 
+if [[ -n ${DOTFILES_PATH:-} ]]; then
+    path=("$DOTFILES_PATH/bin" $path)
+fi
+
 if [[ -n "$commands[mise]" ]]; then
     eval "$(mise activate zsh --shims)"
 fi

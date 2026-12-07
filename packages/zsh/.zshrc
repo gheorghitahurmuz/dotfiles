@@ -68,6 +68,10 @@ if [[ -n "$commands[atuin]" ]]; then
     eval "$(atuin init zsh)"
 fi
 
+if [[ -n ${DOTFILES_PATH:-} ]]; then
+    hash -d dotfiles="$DOTFILES_PATH"
+fi
+
 zshrc_local="${ZDOTDIR:-$HOME}/.zshrc.local"
 if [[ -r "$zshrc_local" ]]; then
     source "$zshrc_local"

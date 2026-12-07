@@ -1,6 +1,11 @@
 # mise
 
-Install configured runtimes separately from dotfiles:
+Declare and install a shared runtime with `dotfiles mise install rust@stable`.
+It installs the version first and saves it in the main worktree only after
+installation succeeds, so a missing tool or version is never saved. Run
+`dotfiles mise --help` for CLI usage.
+
+Install all configured runtimes:
 
 ```sh
 mise install

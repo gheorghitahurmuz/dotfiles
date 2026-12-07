@@ -1,0 +1,38 @@
+#!/usr/bin/env -S zsh -f
+
+main() {
+    local root=$1
+    shift
+    case "$#:${1:-}" in
+        1:help|1:-h|1:--help)
+            usage
+            ;;
+        0:)
+            local editor=${EDITOR:-vim}
+            # EDITOR may include arguments, such as "code --wait"; split it into words.
+            exec ${=editor} "$root"
+            ;;
+        *)
+            usage >&2
+            return 2
+            ;;
+    esac
+}
+
+usage() {
+    cat <<'HELP'
+Usage: dotfiles edit
+
+Open DOTFILES_PATH with $EDITOR (default: vim).
+HELP
+}
+
+error() {
+    print -u2 -r -- "dotfiles edit: $*"
+}
+
+if [[ -z ${DOTFILES_PATH:-} ]]; then
+    error 'DOTFILES_PATH is not set.'
+    exit 1
+fi
+main "${DOTFILES_PATH:A}" "$@"

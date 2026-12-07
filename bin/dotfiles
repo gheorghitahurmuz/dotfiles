@@ -1,0 +1,45 @@
+#!/usr/bin/env -S zsh -f
+
+main() {
+    local root=$1
+    shift
+    case ${1:-help} in
+        help|-h|--help)
+            usage
+            ;;
+        edit|sync|doctor|brew|mise)
+            local command_name=$1
+            shift
+            exec "$root/bin/dotfiles-$command_name" "$@"
+            ;;
+        *)
+            error "Unknown command '$1'."
+            usage >&2
+            return 2
+            ;;
+    esac
+}
+
+usage() {
+    cat <<'HELP'
+Usage: dotfiles <command>
+
+  edit    Open the checkout with $EDITOR.
+  sync    Check for Stow conflicts and relink all packages.
+  doctor  Diagnose this device's dotfiles setup.
+  brew    Declare a Homebrew package, then run brew bundle.
+  mise    Install a mise tool version, then declare it.
+
+Run dotfiles <command> --help for command options.
+HELP
+}
+
+error() {
+    print -u2 -r -- "dotfiles: $*"
+}
+
+if [[ -z ${DOTFILES_PATH:-} ]]; then
+    error 'DOTFILES_PATH is not set.'
+    exit 1
+fi
+main "${DOTFILES_PATH:A}" "$@"

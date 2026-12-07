@@ -5,14 +5,21 @@ Read [docs/architecture.md](docs/architecture.md) and the relevant tool notes in
 
 ## Design and scope
 
-- `packages/` holds one Stow package per directory, configuration only. `scripts/`
-  handles operations and checks; `install.sh` coordinates them; `docs/` holds notes.
+- `packages/` holds one Stow package per directory, configuration only. `bin/`
+  holds the `dotfiles` CLI; `scripts/` handles other operations; `install.sh`
+  coordinates them; `docs/` holds notes.
+- Read [bin/AGENTS.md](bin/AGENTS.md) before adding or changing a `dotfiles`
+  command.
 - Edit managed files in the repository. Packages use literal dot paths; `.stowrc`
   sets the package directory and home target, with directory folding disabled.
 - Derive Neovim UI colors from the active colorscheme's palette or highlight
   groups.
 - Keep changes focused, workflows explicit in `main`, and functions small. Prefer
-  local variables and explicit inputs. Add abstractions or automation for a concrete need.
+  local variables and explicit inputs. Add abstractions or automation for a
+  concrete need.
+- Do not derive locations from assumed layout, such as a fixed number of parent
+  hops from a linked file. Use explicit configuration unless the user approves
+  the assumption.
 - Always manage applications through Homebrew. Declare shared software in the
   Brewfile and keep private and machine-specific additions unversioned. Keep
   upgrades separate. `--no-upgrade` still allows required dependency updates
@@ -31,7 +38,7 @@ Read [docs/architecture.md](docs/architecture.md) and the relevant tool notes in
 - Use concise, direct English. README covers installation and the Mermaid
   diagrams of `install.sh` only. Update them whenever the installer's sequence,
   branches, or exit behavior changes. Do not add diagrams or internals of
-  `scripts/doctor.sh` or `scripts/macos.sh` to README. Tool notes contain useful
+  `bin/dotfiles-doctor` or `scripts/macos.sh` to README. Tool notes contain useful
   reminders and caveats, not tutorials, inventories, research logs, or history.
 - Keep architecture abstract: principles and responsibilities, without commands,
   application examples, layouts, or implementation plans. Omit references to
@@ -52,6 +59,8 @@ Read [docs/architecture.md](docs/architecture.md) and the relevant tool notes in
   does not reliably stop functions invoked through `$(...)`. Validate their output.
 - Keep Doctor and installation consistent: simulate all packages together and use
   both `--no-folding` and `--restow` to unfold existing Stow directory links.
+  Use repository Stow defaults so a home-level `--adopt` cannot bypass conflict
+  checks. Stow 2.4.1 stops collecting package names at `--`.
 - Resolve paths before claiming local data stays outside the repository: a parent
   may be a symlink. Migration must handle partial and interrupted layouts.
 - Check conflicts before moving data. Preserve tracked and conflicting files;
@@ -59,11 +68,17 @@ Read [docs/architecture.md](docs/architecture.md) and the relevant tool notes in
 - Edits to linked files take effect immediately, but new package files need
   restowing. Test in isolated XDG directories first, then report pending links.
 - Avoid `path` as a Zsh variable: it changes `PATH`.
+- `$'\n'` stays literal inside double quotes; store it in a variable first.
+- Use `ZSH_EVAL_CONTEXT` to distinguish a sourced Zsh module from an executable.
+  With `FUNCTION_ARGZERO`, `$0` can name the sourced file. Exercise Doctor before
+  linking to verify it leaves missing links untouched.
 - `BASH_SOURCE` is empty under `bash -c` and pipes, as in the README installer
   command. Guard it with `set -u` and exercise that entry point too.
 - `brew bundle check` exits 1 for missing packages and for a broken Brewfile
   alike. When output must be parsed, match the smallest stable marker (the `→`
   lines) instead of full sentences that Homebrew may reword.
+- Brewfiles see only `HOMEBREW_*` variables. The installer runs without
+  `.zshrc`, so export the variables they and `bin/` commands depend on.
 
 ## Verification
 

@@ -1,0 +1,67 @@
+#!/usr/bin/env -S zsh -f
+
+main() {
+    local root=$1
+    shift
+    local config="$root/packages/mise/.config/mise/config.toml"
+    case ${1:-help} in
+        help|-h|--help)
+            usage
+            ;;
+        install)
+            shift
+            install_tool "$config" "$@"
+            ;;
+        *)
+            error "Unknown command '$1'."
+            usage >&2
+            return 2
+            ;;
+    esac
+}
+
+usage() {
+    cat <<'HELP'
+Usage: dotfiles mise install TOOL@VERSION
+
+Install a version, then save it in the shared mise config.
+HELP
+}
+
+install_tool() {
+    local config=$1
+    shift
+    case ${1:-} in
+        -h|--help) usage; return ;;
+    esac
+
+    local tool=${1%@*} version=${1##*@}
+    if (( $# != 1 )) || [[ $1 != *@* || -z $version ]]; then
+        usage >&2
+        return 2
+    fi
+    case $tool in
+        ''|[![:alnum:]]*|*[![:alnum:]_./:@+-]*)
+            error "Invalid tool name '$tool'."
+            return 2 ;;
+    esac
+
+    local lock="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/mise.lock"
+    mkdir -p -- "${lock:h}" && : >> "$lock" && zmodload zsh/system &&
+        zsystem flock -t 10 "$lock" || return 1
+
+    # Install first so a missing tool or version never reaches the config.
+    builtin cd -- "$HOME" || return 1
+    MISE_GLOBAL_CONFIG_FILE="$config" command mise install -- "$tool@$version" || return $?
+    command mise config set --file "$config" --type string -- "tools.\"$tool\"" "$version"
+}
+
+error() {
+    print -u2 -r -- "dotfiles mise: $*"
+}
+
+if [[ -z ${DOTFILES_PATH:-} ]]; then
+    error 'DOTFILES_PATH is not set.'
+    exit 1
+fi
+main "${DOTFILES_PATH:A}" "$@"

@@ -1,0 +1,230 @@
+#!/usr/bin/env -S zsh -f
+
+main() {
+    local root=$1
+    shift
+    local shared="$root/packages/homebrew/.config/Brewfile"
+    case ${1:-help} in
+        help|-h|--help)
+            usage
+            ;;
+        install)
+            shift
+            install_package "$shared" "$@"
+            ;;
+        *)
+            error "Unknown command '$1'."
+            usage >&2
+            return 2
+            ;;
+    esac
+}
+
+usage() {
+    cat <<'HELP'
+Usage: dotfiles brew <command>
+
+  install [options] PACKAGE   Save a Brewfile entry, then run brew bundle.
+  help                        Show this help.
+
+Install options:
+  --local                     Use Brewfile.local.
+  --formula                   Declare a formula (default).
+  --cask                      Declare a cask.
+  --args ARG                  Record a formula option such as HEAD. Repeatable.
+  --trust                     Trust the specified USER/TAP/PACKAGE.
+  --trust-dependency FORMULA   Trust a USER/TAP/FORMULA dependency. Repeatable.
+HELP
+}
+
+install_package() {
+    local shared=$1
+    shift
+    local scope=shared kind='' name='' trusted=0
+    local -a options=() dependencies=()
+
+    while (( $# )); do
+        case $1 in
+            -h|--help) usage; return ;;
+            --local) scope=local ;;
+            --formula|--cask)
+                [[ -z $kind || $kind == "${1#--}" ]] ||
+                    { error 'Choose either --formula or --cask.'; return 2; }
+                kind=${1#--}
+                ;;
+            --args)
+                case ${2:-} in
+                    ''|[![:alnum:]]*|*[![:alnum:]_.@+/:=-]*)
+                        error '--args requires a formula option such as HEAD.'
+                        return 2 ;;
+                esac
+                options+=("\"$2\"")
+                shift
+                ;;
+            --trust) trusted=1 ;;
+            --trust-dependency)
+                if ! valid_package "${2:-}" 3; then
+                    error '--trust-dependency requires USER/TAP/FORMULA.'
+                    return 2
+                fi
+                dependencies+=("$2")
+                shift
+                ;;
+            -*)
+                error "Unknown install option '$1'. See dotfiles brew install --help."
+                return 2 ;;
+            *)
+                [[ -z $name ]] || { error 'Specify one package per install.'; return 2; }
+                name=$1 ;;
+        esac
+        shift
+    done
+
+    if ! valid_package "$name" || { (( trusted )) && ! valid_package "$name" 3; }; then
+        error 'Specify one package. --trust requires USER/TAP/PACKAGE.'
+        return 2
+    fi
+    if [[ $kind == cask ]] && (( ${#options} )); then
+        error '--args applies to formulae.'
+        return 2
+    fi
+    kind=${kind:-formula}
+
+    # Check names before writing: a missing package would break brew bundle.
+    export HOMEBREW_NO_AUTO_UPDATE=1
+    local dependency
+    check_package "$kind" "$name" || return 1
+    for dependency in "${dependencies[@]}"; do
+        check_package formula "$dependency" || return 1
+    done
+
+    # The shared Brewfile loads Brewfile.local beside HOMEBREW_BUNDLE_FILE, or
+    # beside itself. :A follows a Stow link to the file it points to.
+    local bundle_file=${HOMEBREW_BUNDLE_FILE:-$shared}
+    local private="${bundle_file:h}/Brewfile.local"
+    private=${private:A}
+    local file=$shared
+    [[ $scope == local ]] && file=$private
+
+    local keyword=brew
+    [[ $kind == cask ]] && keyword=cask
+    local plain="$keyword \"$name\"" declaration
+    declaration=$plain
+    (( ${#options} )) && declaration+=", args: [${(j:, :)options}]"
+    (( trusted )) && declaration+=', trusted: true'
+
+    local lock="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/brew.lock"
+    mkdir -p -- "${lock:h}" && : >> "$lock" && zmodload zsh/system &&
+        zsystem flock -t 10 "$lock" || return 1
+
+    local original declared lines newline=$'\n'
+    if [[ -e $file ]]; then
+        [[ -f $file && -r $file ]] || { error "Cannot read $file."; return 1; }
+        original=$(<"$file")
+    fi
+    declared=$(declared_in "$kind" "$name" "$shared" "$private") || return 1
+    if [[ -z $declared ]]; then
+        lines=$declaration
+    elif [[ $declared != "$scope" ]]; then
+        error "$name is already declared in the other Brewfile."
+        return 1
+    elif [[ $declaration != "$plain" ]] && ! grep -Fxq -- "$declaration" <<< "$original"; then
+        error "$name is already declared. Edit its options in $file."
+        return 1
+    fi
+    lines+=${lines:+$'\n'}$(trust_lines "$original" "${dependencies[@]}") || return 1
+    lines=${lines%$'\n'}
+
+    if [[ -n $lines ]]; then
+        write_brewfile "$file" "${original:+$original$newline}$lines" || return 1
+    fi
+    command brew bundle install --no-upgrade --file="$shared"
+}
+
+valid_package() {
+    local -a parts=( "${(@s:/:)1}" )
+    [[ ${#parts} == 3 || ( ${2:-} != 3 && ${#parts} == 1 ) ]] || return 1
+    local part
+    for part in "${parts[@]}"; do
+        case $part in
+            ''|[![:alnum:]]*|*[![:alnum:]_.@+-]*) return 1 ;;
+        esac
+    done
+}
+
+check_package() {
+    local kind=$1 name=$2
+    # brew info neither taps nor installs. For an untapped USER/TAP/NAME, it
+    # fails and prints the brew tap command to run first.
+    command brew info "--$kind" --json=v2 -- "$name" >/dev/null && return
+    error "Cannot find $kind '$name'. Nothing was saved."
+    return 1
+}
+
+# Print "shared" or "local" for the Brewfile that declares NAME, or nothing.
+declared_in() {
+    local kind=$1 name=$2 shared=$3 private=$4 entries
+    # Listing the shared Brewfile includes Brewfile.local.
+    entries=$(command brew bundle list "--$kind" --file="$shared") || return 1
+    grep -Fxq -- "$name" <<< "$entries" || return 0
+    if [[ -f $private ]]; then
+        entries=$(command brew bundle list "--$kind" --file="$private") || return 1
+        grep -Fxq -- "$name" <<< "$entries" && { print local; return; }
+    fi
+    print shared
+}
+
+# Print one tap line for each tap whose DEPENDENCIES are not trusted yet.
+trust_lines() {
+    local contents=$1 dependency tap formula
+    shift
+    local -A formulae=()
+    for dependency in "$@"; do
+        tap=${dependency%/*} formula="\"${dependency##*/}\""
+        trusts "$tap" "$formula" "$contents" && continue
+        (( $? == 1 )) || return 1
+        [[ ${formulae[$tap]:-} == *"$formula"* ]] && continue
+        formulae[$tap]+="${formulae[$tap]:+, }$formula"
+    done
+    for tap in ${(ko)formulae}; do
+        print -r -- "tap \"$tap\", trusted: { formulae: [${formulae[$tap]}] }"
+    done
+}
+
+# Return 0 if CONTENTS trusts FORMULA from TAP, 1 if it has no line for TAP,
+# and 2 if an existing TAP line must be edited by hand.
+trusts() {
+    local tap=$1 formula=$2 contents=$3 line
+    for line in "${(@f)contents}"; do
+        case $line in
+            "tap \"$tap\", trusted: true"|"tap \"$tap\", trusted: { formulae: ["*"$formula"*"] }")
+                return 0 ;;
+            "tap \"$tap\""*)
+                error "Add $formula to the trusted formulae of tap \"$tap\"."
+                return 2 ;;
+        esac
+    done
+    return 1
+}
+
+write_brewfile() (
+    local file=$1 contents=$2 temp
+    mkdir -p -- "${file:h}" || return 1
+    # Stow ignores .# files. A sibling can replace the Brewfile atomically.
+    temp=$(mktemp "${file:h}/.#${file:t}.XXXXXX") || return 1
+    trap 'rm -f -- "$temp"' EXIT
+    [[ ! -e $file ]] || cp -p -- "$file" "$temp" || return 1
+    print -r -- "$contents" >| "$temp" &&
+        command brew bundle list --all --file="$temp" >/dev/null &&
+        mv -f -- "$temp" "$file"
+)
+
+error() {
+    print -u2 -r -- "dotfiles brew: $*"
+}
+
+if [[ -z ${DOTFILES_PATH:-} ]]; then
+    error 'DOTFILES_PATH is not set.'
+    exit 1
+fi
+main "${DOTFILES_PATH:A}" "$@"
