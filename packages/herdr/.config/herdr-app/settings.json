@@ -6,5 +6,8 @@
   "font": "MonoLisa",
   "ui_font": "MonoLisa",
   "telemetry": false,
-  "theme": "night-owl"
+  "theme": "night-owl",
+  "worktrees": {
+    "directory": "~/Developer/worktrees"
+  }
 }
