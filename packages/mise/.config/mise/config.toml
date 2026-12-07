@@ -6,7 +6,6 @@ go = 'latest'
 uv = "latest"
 dotnet = "8"
 zig = "0.15.2"
-"npm:portless"="latest"
 "npm:opencode-ai"="latest"
 "npm:@earendil-works/pi-coding-agent"="latest"
 "npm:@angular/language-server" = "latest"
