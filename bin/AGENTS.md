@@ -41,9 +41,8 @@ Keep every executable in this order:
    ```
 
 Require `DOTFILES_PATH`; never derive the repository from the script's location.
-Name the repository root `root` inside functions. The `dotfiles` dispatcher
-passes `bin_dir` instead. Doctor reports through `ok`, `warn`, and `fail`, and
-prints the missing `DOTFILES_PATH` error directly.
+Name the repository root `root` inside functions. Doctor reports through `ok`,
+`warn`, and `fail`, and prints the missing `DOTFILES_PATH` error directly.
 
 ## Behavior
 

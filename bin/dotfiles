@@ -1,7 +1,7 @@
 #!/usr/bin/env -S zsh -f
 
 main() {
-    local bin_dir=$1
+    local root=$1
     shift
     case ${1:-help} in
         help|-h|--help)
@@ -10,7 +10,7 @@ main() {
         edit|sync|doctor|brew|mise)
             local command_name=$1
             shift
-            exec "$bin_dir/dotfiles-$command_name" "$@"
+            exec "$root/bin/dotfiles-$command_name" "$@"
             ;;
         *)
             error "Unknown command '$1'."
@@ -38,6 +38,8 @@ error() {
     print -u2 -r -- "dotfiles: $*"
 }
 
-# Subcommands are executables beside this script.
-bin_dir=${0:A:h}
-main "$bin_dir" "$@"
+if [[ -z ${DOTFILES_PATH:-} ]]; then
+    error 'DOTFILES_PATH is not set.'
+    exit 1
+fi
+main "${DOTFILES_PATH:A}" "$@"

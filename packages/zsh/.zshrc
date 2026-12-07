@@ -69,7 +69,6 @@ if [[ -n "$commands[atuin]" ]]; then
 fi
 
 if [[ -n ${DOTFILES_PATH:-} ]]; then
-    path=("$DOTFILES_PATH/bin" $path)
     hash -d dotfiles="$DOTFILES_PATH"
 fi
 
