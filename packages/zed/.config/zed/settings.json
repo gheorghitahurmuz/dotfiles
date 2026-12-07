@@ -1,4 +1,5 @@
 {
+    "cli_default_open_behavior": "existing_window",
     "relative_line_numbers": "enabled",
     "vim_mode": true,
     "disable_ai": true,
