@@ -13,7 +13,8 @@ line on each machine (model | 5-hour | 7-day usage):
 ```
 
 English correction rules live once in `~/.config/agents/AGENTS.md`;
-`~/.config/claude/CLAUDE.md` links to that file. The rules apply to user-facing
+`~/.config/claude/CLAUDE.md` imports that file with `@../agents/AGENTS.md`
+and adds Claude-specific rules. The rules apply to user-facing
 replies, excluding subagent reports and generated artifacts.
 
 A `UserPromptSubmit` hook reinforces the rules on each prompt. Merge this into
