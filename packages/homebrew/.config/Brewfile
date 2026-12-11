@@ -23,7 +23,7 @@ brew "lua-language-server"
 brew "mas"
 brew "mise"
 brew "moreutils"
-brew "neovim", args: ["HEAD"]
+brew "neovim"
 brew "openssh"
 brew "pyright"
 brew "rclone"
@@ -48,6 +48,7 @@ cask "font-symbols-only-nerd-font"
 
 cask "cleanmymac"
 cask "google-chrome"
+cask "tailscale"
 cask "zed"
 
 mas "Bear", id: 1091189122
