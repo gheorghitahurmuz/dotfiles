@@ -1,9 +1,8 @@
 # Neovim
 
-This configuration targets Neovim 0.13. The Brewfile installs Neovim from
-`HEAD` on fresh setups. If Homebrew already has the stable release installed,
-switch with `brew unlink neovim && brew install --HEAD neovim`. Native
-multicursor editing and filesystem-triggered reloads require 0.13.
+This configuration targets Neovim 0.13, which the Brewfile installs as the
+stable release. Native multicursor editing and filesystem-triggered reloads
+require 0.13.
 
 ## Setup
 
