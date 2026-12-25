@@ -56,8 +56,9 @@ their user counterparts. Personal files use `$ZDOTDIR`, or `$HOME` when unset.
 Set `DOTFILES_PATH` to the repository in `${ZDOTDIR:-$HOME}/.zshenv.local`,
 which `.zshenv` sources; it is not derived, and `dotfiles` commands fail
 without it. When it is set, `.zprofile` adds `$DOTFILES_PATH/bin` to `PATH`,
-and `.zshrc` names the directory, so `cd ~dotfiles` works. `dotfiles edit`
-passes the directory to `$EDITOR`.
+and `.zshrc` names the directory, so `cd ~dotfiles` works. If you type
+`dotfiles cd`, the CLI points you to `cd ~dotfiles`. `dotfiles edit` passes
+the directory to `$EDITOR`.
 
 Keep the override as the ignored `packages/zsh/.zshenv.local`, so `dotfiles
 sync` links it into place like the other Zsh files.
