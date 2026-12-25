@@ -15,6 +15,8 @@ setopt INTERACTIVE_COMMENTS
 setopt SHARE_HISTORY
 
 alias reload_zsh='exec zsh'
+alias lid-awake='sudo pmset -a disablesleep 1'
+alias lid-sleep='sudo pmset -a disablesleep 0'
 
 export HOMEBREW_BUNDLE_FILE="$XDG_CONFIG_HOME/Brewfile"
 
